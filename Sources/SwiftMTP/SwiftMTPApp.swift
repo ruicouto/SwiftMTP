@@ -13,11 +13,11 @@ struct SwiftMTPApp: App {
     var body: some Scene {
         WindowGroup {
             MainWindowView(appState: appState)
-                .frame(minWidth: 780, minHeight: 500)
+                .frame(minWidth: 900, minHeight: 540)
         }
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified)
-        .defaultSize(width: 1120, height: 700)
+        .defaultSize(width: 1220, height: 740)
         .commands {
             fileCommands
             editCommands

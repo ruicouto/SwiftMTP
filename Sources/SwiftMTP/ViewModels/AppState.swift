@@ -18,6 +18,7 @@ final class AppState: ObservableObject {
 
     // MARK: - Active Focus
     @Published var activePane: PaneSide = .local
+    @Published var sidebarVisibility: NavigationSplitViewVisibility = .all
 
     // MARK: - Local Pane State
     @Published var localURL: URL

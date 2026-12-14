@@ -28,20 +28,20 @@ struct InspectorView: View {
                 Divider()
                 deviceSection
             }
-            .padding(14)
+            .padding(16)
         }
-        .frame(minWidth: 230, idealWidth: 250, maxWidth: 290)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .frame(minWidth: 235, idealWidth: 255, maxWidth: 295)
+        .background(.regularMaterial)
     }
 
     @ViewBuilder
     private func itemSection(_ item: FileItem) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 Image(nsImage: item.icon)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 42, height: 42)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.name)
@@ -55,7 +55,7 @@ struct InspectorView: View {
 
             Divider()
 
-            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
+            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 7) {
                 GridRow {
                     Text("Size")
                         .foregroundStyle(.secondary)
@@ -119,14 +119,14 @@ struct InspectorView: View {
                 .font(.caption)
 
                 if !appState.storages.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text("Storages")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
                             .padding(.top, 4)
 
                         ForEach(appState.storages) { storage in
-                            VStack(alignment: .leading, spacing: 3) {
+                            VStack(alignment: .leading, spacing: 4) {
                                 Text(storage.name)
                                     .font(.caption.weight(.medium))
                                 ProgressView(value: storage.usedFraction)

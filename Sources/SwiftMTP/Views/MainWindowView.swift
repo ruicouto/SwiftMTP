@@ -3,37 +3,47 @@ import SwiftUI
 struct MainWindowView: View {
     @ObservedObject var appState: AppState
 
-    var body: some View {
-        VStack(spacing: 0) {
-            HSplitView {
-                if appState.showLocalPane {
-                    FilePaneView(appState: appState, side: .local)
-                        .frame(minWidth: 320, idealWidth: 480)
-                }
+    private var activeSearchBinding: Binding<String> {
+        appState.activePane == .local ? $appState.localSearchQuery : $appState.deviceSearchQuery
+    }
 
-                Group {
-                    if case .connected = appState.connectionState {
-                        FilePaneView(appState: appState, side: .device)
-                    } else {
-                        DeviceEmptyStateView(state: appState.connectionState) {
-                            Task { await appState.connectDevice(silentIfMissing: false) }
+    var body: some View {
+        NavigationSplitView(columnVisibility: $appState.sidebarVisibility) {
+            SidebarView(appState: appState)
+        } detail: {
+            ZStack(alignment: .bottom) {
+                HSplitView {
+                    if appState.showLocalPane {
+                        FilePaneView(appState: appState, side: .local)
+                            .frame(minWidth: 300, idealWidth: 450)
+                    }
+
+                    Group {
+                        if case .connected = appState.connectionState {
+                            FilePaneView(appState: appState, side: .device)
+                        } else {
+                            DeviceEmptyStateView(state: appState.connectionState) {
+                                Task { await appState.connectDevice(silentIfMissing: false) }
+                            }
                         }
                     }
-                }
-                .frame(minWidth: 340, idealWidth: 500)
+                    .frame(minWidth: 320, idealWidth: 470)
 
-                if appState.showInspector {
-                    InspectorView(appState: appState)
+                    if appState.showInspector {
+                        InspectorView(appState: appState)
+                    }
+                }
+
+                if let transfer = appState.transferState {
+                    TransferBarView(transfer: transfer)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
-
-            if let transfer = appState.transferState {
-                TransferBarView(transfer: transfer)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
+            .animation(.spring(response: 0.3, dampingFraction: 0.85), value: appState.transferState != nil)
         }
-        .animation(.easeInOut(duration: 0.2), value: appState.transferState != nil)
+        .navigationSplitViewStyle(.balanced)
         .navigationTitle(windowTitle)
+        .searchable(text: activeSearchBinding, placement: .toolbar, prompt: appState.activePane == .local ? "Filter Mac" : "Filter Android")
         .toolbar {
             toolbarContent
         }
@@ -123,15 +133,6 @@ struct MainWindowView: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .navigation) {
-            Button {
-                appState.showLocalPane.toggle()
-            } label: {
-                Label("Toggle Mac Pane", systemImage: "sidebar.left")
-            }
-            .help("Show or hide Mac file pane")
-        }
-
         ToolbarItemGroup(placement: .primaryAction) {
             Button {
                 appState.newFolderPromptPane = appState.activePane

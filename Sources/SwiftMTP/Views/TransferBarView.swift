@@ -8,8 +8,9 @@ struct TransferBarView: View {
             Image(systemName: transfer.direction.systemImage)
                 .font(.title3)
                 .foregroundStyle(Color.accentColor)
+                .symbolRenderingMode(.hierarchical)
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 5) {
                 HStack {
                     Text(transfer.isPreprocessing ? "Preparing: \(transfer.currentFileName)" : "\(transfer.direction.label): \(transfer.currentFileName)")
                         .font(.callout.weight(.medium))
@@ -46,10 +47,14 @@ struct TransferBarView: View {
             }
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(.bar)
-        .overlay(alignment: .top) {
-            Divider()
-        }
+        .padding(.vertical, 10)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+        )
+        .shadow(color: .black.opacity(0.12), radius: 10, x: 0, y: 4)
+        .padding(.horizontal, 14)
+        .padding(.bottom, 12)
     }
 }

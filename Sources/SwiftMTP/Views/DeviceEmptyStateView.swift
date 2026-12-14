@@ -5,11 +5,11 @@ struct DeviceEmptyStateView: View {
     let onConnect: () -> Void
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 18) {
             Spacer()
 
             Image(systemName: iconName)
-                .font(.system(size: 44, weight: .light))
+                .font(.system(size: 46, weight: .light))
                 .foregroundStyle(iconColor)
                 .symbolRenderingMode(.hierarchical)
 
@@ -31,22 +31,28 @@ struct DeviceEmptyStateView: View {
             } else {
                 Button(action: onConnect) {
                     Label("Connect Device", systemImage: "cable.connector")
+                        .padding(.horizontal, 6)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-                .padding(.top, 4)
+                .padding(.top, 2)
             }
 
-            VStack(alignment: .leading, spacing: 6) {
-                Label("Connect your Android phone via USB", systemImage: "1.circle")
-                Label("Unlock the phone screen", systemImage: "2.circle")
-                Label("Set USB mode to File Transfer (MTP)", systemImage: "3.circle")
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Connect your Android phone via USB", systemImage: "1.circle.fill")
+                Label("Unlock the phone screen", systemImage: "2.circle.fill")
+                Label("Set USB mode to File Transfer (MTP)", systemImage: "3.circle.fill")
             }
+            .symbolRenderingMode(.hierarchical)
             .font(.caption)
             .foregroundStyle(.secondary)
-            .padding(12)
-            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
-            .padding(.top, 8)
+            .padding(14)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5)
+            )
+            .padding(.top, 6)
 
             Spacer()
         }
