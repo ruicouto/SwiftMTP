@@ -539,9 +539,13 @@ final class AppState: ObservableObject {
             state.totalFiles = snap.totalFiles
             state.bytesSent = snap.bytesSent
             state.totalBytes = snap.totalBytes
-            state.progress = snap.totalBytes > 0
-                ? min(max(Double(snap.bytesSent) / Double(snap.totalBytes), 0), 1)
-                : 0
+            if snap.totalBytes > 0 {
+                state.progress = min(max(Double(snap.bytesSent) / Double(snap.totalBytes), 0), 1)
+            } else if snap.totalFiles > 0 {
+                state.progress = min(max(Double(snap.filesSent) / Double(snap.totalFiles), 0), 1)
+            } else {
+                state.progress = 0
+            }
             state.speedMBps = snap.speedMBps
             state.elapsedMs = snap.elapsedMs
         }

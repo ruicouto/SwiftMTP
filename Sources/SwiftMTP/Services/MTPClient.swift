@@ -476,7 +476,26 @@ final class MTPClient: @unchecked Sendable {
                 }
             } else {
                 totalFiles = Int64(sources.count)
+                for src in sources {
+                    var isDir: ObjCBool = false
+                    if fm.fileExists(atPath: src, isDirectory: &isDir), !isDir.boolValue {
+                        let attrs = try? fm.attributesOfItem(atPath: src)
+                        totalBytes += (attrs?[.size] as? NSNumber)?.int64Value ?? 0
+                    }
+                }
             }
+
+            let firstName = sources.first.map { URL(fileURLWithPath: $0).lastPathComponent } ?? ""
+            onEvent(.progress(TransferProgressSnapshot(
+                fullPath: sources.first ?? "",
+                name: firstName,
+                elapsedMs: 0,
+                speedMBps: 0,
+                totalFiles: totalFiles,
+                filesSent: 0,
+                bytesSent: 0,
+                totalBytes: totalBytes
+            )))
 
             let startTime = Date()
             var filesSent: Int64 = 0
@@ -647,6 +666,19 @@ final class MTPClient: @unchecked Sendable {
             let startTime = Date()
             var filesSent: Int64 = 0
             var bytesSent: Int64 = 0
+
+            if let firstEntry = plan.first {
+                onEvent(.progress(TransferProgressSnapshot(
+                    fullPath: firstEntry.devicePath,
+                    name: firstEntry.name,
+                    elapsedMs: 0,
+                    speedMBps: 0,
+                    totalFiles: totalFiles,
+                    filesSent: 0,
+                    bytesSent: 0,
+                    totalBytes: totalBytes
+                )))
+            }
 
             for entry in plan {
                 if entry.isFolder {
@@ -1019,10 +1051,13 @@ final class MTPClient: @unchecked Sendable {
         let totalContainerLen: UInt32 = (fileSize + 12 >= UInt64(UInt32.max)) ? UInt32.max : UInt32(fileSize + 12)
         let dataHeader = makeHeader(length: totalContainerLen, type: .data, code: MTPOperation.sendObject.rawValue, txId: txId)
 
-        let chunkSize = 512 * 1024
+        let chunkSize = 128 * 1024
         var firstChunk = true
         while true {
-            let chunk = try fh.read(upToCount: chunkSize) ?? Data()
+            // Keep every non-final USB bulk write an exact multiple of wMaxPacketSize (512/1024)
+            // so the device does not treat the first write (12-byte header + payload) as a short-packet EOT.
+            let readLimit = firstChunk ? (chunkSize - 12) : chunkSize
+            let chunk = try fh.read(upToCount: readLimit) ?? Data()
             if firstChunk {
                 firstChunk = false
                 var combined = Data(capacity: 12 + chunk.count)
@@ -1035,7 +1070,7 @@ final class MTPClient: @unchecked Sendable {
                 onChunk(chunk.count)
             }
 
-            if chunk.count < chunkSize {
+            if chunk.count < readLimit {
                 break
             }
         }
